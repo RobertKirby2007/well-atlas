@@ -32,10 +32,20 @@ jobs:
         run: pip install -r pipeline/requirements.txt
 
       - name: Statewide layers from the RRC map service
-        run: python pipeline/build_all.py statewide
+        run: |
+          for i in 1 2 3 4 5 6; do
+            python pipeline/build_all.py statewide && exit 0
+            echo "RRC map server not answering (try $i), waiting 3 min"; sleep 180
+          done
+          exit 1
 
       - name: All 254 counties from the RRC data sets
-        run: python pipeline/build_all.py county all
+        run: |
+          for i in 1 2 3 4; do
+            python pipeline/build_all.py county all && exit 0
+            echo "County build stopped (try $i), waiting 3 min and resuming"; sleep 180
+          done
+          exit 1
 
       - name: Fill any county that failed with the copy already online
         run: |
